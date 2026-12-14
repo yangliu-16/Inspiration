@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>灵感手帐 · A6</title>
+<style>
+:root{
+  --bg:#f4f2ee; --paper:#fffdf8; --paper-line:#e8e2d6; --text:#2b2a27;
+  --text-soft:#8b867c; --accent:#8a6d4b; --accent-soft:#f0e8dc;
+  --line:#e2ddd2; --radius:14px;
+  --shadow:0 1px 3px rgba(60,50,30,.06),0 10px 28px rgba(60,50,30,.08);
+  --hl-yellow:#fff3a8; --hl-green:#c9f2d0; --hl-blue:#cfe6ff; --hl-pink:#ffd3e2;
+}
+html[data-theme="dark"]{
+  --bg:#161514; --paper:#211f1c; --paper-line:#2e2b26; --text:#efeae0;
+  --text-soft:#938c80; --accent:#c9a97e; --accent-soft:#2c2620;
+  --line:#302c26;
+  --shadow:0 1px 3px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.65;transition:background .2s,color .2s;
+  background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.5),transparent 40%);
+}
+html[data-theme="dark"] body{background-image:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit;font-size:inherit;color:inherit}
+
+/* 顶栏 */
+.topbar{
+  position:sticky;top:0;z-index:50;background:var(--bg);
+  border-bottom:1px solid var(--line);padding:10px 16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.logo{font-weight:700;font-size:17px;letter-spacing:.3px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.iconbtn{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  font-size:17px;color:var(--text-soft);transition:.15s;
+}
+.iconbtn:hover{background:var(--paper);color:var(--text)}
+.iconbtn.active{background:var(--accent-soft);color:var(--accent)}
+.crumb{font-size:14px;color:var(--text-soft);display:flex;align-items:center;gap:6px}
+.crumb b{color:var(--text);font-weight:600}
+
+main{max-width:1080px;margin:0 auto;padding:22px 18px 120px}
+
+/* ============ 书架 ============ */
+.shelf-head{display:flex;align-items:flex-end;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.shelf-title{font-size:22px;font-weight:700;letter-spacing:.5px}
+.shelf-sub{font-size:13px;color:var(--text-soft)}
+.shelf-head .spacer{flex:1}
+.btn-primary{
+  background:var(--accent);color:#fff;padding:9px 18px;border-radius:10px;
+  font-size:14px;font-weight:600;transition:.15s;box-shadow:0 4px 14px rgba(138,109,75,.25);
+}
+.btn-primary:hover{filter:brightness(1.07)}
+
+.shelf{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+  gap:34px 30px;padding:10px 6px 40px;
+  perspective:1200px;
+}
+
+/* 单本书 —— A6 比例封面 105:148 ≈ 0.71 */
+.book{
+  position:relative;width:100%;aspect-ratio:105/148;border-radius:6px 10px 10px 6px;
+  cursor:pointer;transform-style:preserve-3d;transition:transform .28s cubic-bezier(.2,.7,.3,1);
+  box-shadow:
+    0 2px 4px rgba(60,50,30,.12),
+    0 10px 22px rgba(60,50,30,.16),
+    6px 0 0 -1px rgba(0,0,0,.06),
+    9px 0 0 -2px var(--paper),
+    10px 0 2px -1px rgba(60,50,30,.12);
+}
+.book:hover{transform:translateY(-6px) rotateX(2deg) rotateY(-3deg)}
+.book:active{transform:translateY(-2px) scale(.99)}
+/* 书脊 */
+.book::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:14px;
+  background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.05) 60%,transparent);
+  border-radius:6px 0 0 6px;z-index:3;pointer-events:none;
+}
+/* 高光 */
+.book::after{
+  content:"";position:absolute;inset:0;border-radius:6px 10px 10px 6px;
+  background:linear-gradient(120deg,rgba(255,255,255,.28),transparent 38%);
+  pointer-events:none;z-index:4;
+}
+.book .cover{
+  position:absolute;inset:0;border-radius:6px 10px 10px 6px;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:16px;text-align:center;
+}
+.book .title{
+  font-size:17px;font-weight:700;letter-spacing:1px;position:relative;z-index:2;
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+.book .count{font-size:11.5px;margin-top:6px;opacity:.72;position:relative;z-index:2}
+/* 橡皮筋绑带 */
+.book .band{
+  position:absolute;right:14px;top:0;bottom:0;width:5px;z-index:5;
+  background:linear-gradient(180deg,#6b5a45,#4a3d2e);border-radius:2px;
+  box-shadow:0 0 4px rgba(0,0,0,.25);opacity:.85;
+}
+.book .band::after{
+  content:"";position:absolute;right:-3px;top:52%;width:11px;height:11px;
+  background:#6b5a45;border-radius:3px;transform:rotate(8deg);
+  box-shadow:0 1px 3px rgba(0,0,0,.3);
+}
+.book .del{
+  position:absolute;top:6px;right:6px;z-index:9;width:24px;height:24px;
+  border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:14px;
+  display:grid;place-items:center;opacity:0;transition:.15s;
+}
+.book:hover .del{opacity:1}
+.book .del:hover{background:#c0392b}
+
+/* 封面花纹 */
+.pat-gingham{
+  background:
+    linear-gradient(90deg,rgba(255,255,255,.4) 50%,transparent 50%) 0 0/22px 22px,
+    linear-gradient(rgba(255,255,255,.4) 50%,transparent 50%) 0 0/22px 22px,
+    #c8553d;
+}
+.pat-floral{
+  background:
+    radial-gradient(circle at 20% 25%,#f7c6c7 0 6%,transparent 7%),
+    radial-gradient(circle at 65% 18%,#f9d9a7 0 5%,transparent 6%),
+    radial-gradient(circle at 80% 60%,#a8d5ba 0 6%,transparent 7%),
+    radial-gradient(circle at 35% 70%,#f7c6c7 0 5%,transparent 6%),
+    radial-gradient(circle at 55% 45%,#fff 0 3%,transparent 4%),
+    #f3e6d8;
+}
+.pat-stripe{
+  background:repeating-linear-gradient(45deg,#3b5d7a 0 12px,#4a7194 12px 24px);
+}
+.pat-dot{
+  background:
+    radial-gradient(circle at 8px 8px,#e8b04b 0 3.5px,transparent 4px),
+    #fdf6e3;
+  background-size:20px 20px;
+}
+.pat-kraft{
+  background:
+    linear-gradient(135deg,rgba(255,255,255,.12),transparent 40%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 2px,transparent 2px 6px),
+    #b98a5a;
+}
+.pat-navy{
+  background:
+    radial-gradient(circle at 50% 0%,rgba(255,255,255,.12),transparent 60%),
+    #1f2f4d;
+}
+.pat-navy .title{color:#e8c88a;text-shadow:0 0 12px rgba(232,200,138,.45)}
+.pat-navy .count{color:#d8c9a8}
+.pat-green{
+  background:
+    linear-gradient(160deg,rgba(255,255,255,.12),transparent 50%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 1px,transparent 1px 8px),
+    #2f4a3a;
+}
+.pat-green .title{color:#efe6cf}
+.pat-sakura{
+  background:
+    radial-gradient(circle at 30% 20%,#fbd7e3 0 8%,transparent 9%),
+    radial-gradient(circle at 70% 40%,#f9c3d6 0 7%,transparent 8%),
+    radial-gradient(circle at 50% 75%,#fde9f0 0 9%,transparent 10%),
+    #fdf2f6;
+}
+
+/* ============ 打开的本子（A6 内页）============ */
+.spread-wrap{display:flex;justify-content:center;padding:10px 0 60px}
+.spread{
+  position:relative;width:100%;max-width:740px;
+  background:var(--paper);border-radius:10px 14px 14px 10px;
+  box-shadow:
+    0 2px 4px rgba(60,50,30,.1),
+    0 18px 50px rgba(60,50,30,.18),
+    inset 14px 0 24px -14px rgba(0,0,0,.18);
+  padding:0;overflow:hidden;
+  /* A6 纸感：横线 + 装订线 */
+  background-image:
+    repeating-linear-gradient(180deg,transparent 0 31px,var(--paper-line) 31px 32px);
+  background-position:0 46px;
+}
+.spread::before{ /* 装订线 */
+  content:"";position:absolute;left:34px;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,transparent,var(--paper-line) 8%,var(--paper-line) 92%,transparent);
+  z-index:2;
+}
+.spread::after{ /* 左侧页边阴影 */
+  content:"";position:absolute;left:0;top:0;bottom:0;width:46px;
+  background:linear-gradient(90deg,rgba(0,0,0,.07),transparent);
+  pointer-events:none;z-index:2;
+}
+.page-head{
+  padding:22px 26px 14px 58px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  position:relative;z-index:3;
+}
+.page-head h2{margin:0;font-size:19px;letter-spacing:.5px;font-weight:700}
+.page-head .sub{font-size:12.5px;color:var(--text-soft)}
+.page-head .spacer{flex:1}
+.page-body{padding:0 26px 34px 58px;position:relative;z-index:3}
+.page-foot{
+  padding:10px 26px 18px 58px;font-size:12px;color:var(--text-soft);
+  display:flex;justify-content:space-between;position:relative;z-index:3;
+}
+
+/* 极速捕捉 */
+.capture{
+  background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;margin-bottom:16px;backdrop-filter:blur(2px);
+}
+html[data-theme="dark"] .capture{background:rgba(40,38,34,.72)}
+.capture textarea{
+  width:100%;border:none;outline:none;resize:none;background:transparent;
+  min-height:50px;font-size:16px;line-height:1.6;
+}
+.capture .row{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.chip{
+  font-size:13px;padding:5px 10px;border-radius:999px;background:var(--accent-soft);
+  color:var(--accent);border:1px solid transparent;transition:.15s;
+}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent);color:#fff}
+.capture .spacer{flex:1}
+
+/* 工具条 */
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .search{
+  flex:1;min-width:150px;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:10px;padding:7px 12px;
+}
+html[data-theme="dark"] .toolbar .search{background:rgba(40,38,34,.6)}
+.toolbar .search input{flex:1;border:none;outline:none;background:transparent;font-size:14px}
+select,.mini{
+  background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:10px;
+  padding:7px 10px;font-size:13px;color:var(--text-soft);outline:none;
+}
+html[data-theme="dark"] select,html[data-theme="dark"] .mini{background:rgba(40,38,34,.6)}
+.mini.active{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.stats{font-size:12.5px;color:var(--text-soft);margin-left:auto;white-space:nowrap}
+
+/* 灵感卡片 —— 贴在纸上的便签 */
+.card{
+  background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;margin-bottom:12px;transition:.18s;position:relative;
+  box-shadow:0 1px 2px rgba(60,50,30,.06);
+}
+html[data-theme="dark"] .card{background:rgba(40,38,34,.82)}
+.card:hover{border-color:#d8d0c0;box-shadow:0 4px 12px rgba(60,50,30,.1)}
+.card .meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-soft);margin-bottom:6px;flex-wrap:wrap}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);border:1px solid transparent;color:var(--accent)}
+.badge.status-un{background:#fff7e6;color:#b7791f}
+.badge.status-cat{background:#eef7ff;color:#2b6cb0}
+.badge.status-used{background:#eafaf0;color:#2f855a}
+.badge.status-trash{background:#f4f4f6;color:#8a8a92;text-decoration:line-through}
+.badge.tag{background:var(--accent-soft);color:var(--accent)}
+
+.preview{font-size:15.5px;line-height:1.7;overflow:hidden;max-height:6.6em;position:relative}
+.preview.clamp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.2em;background:linear-gradient(transparent,var(--paper));pointer-events:none}
+.preview u{text-decoration:underline}
+.preview del,.preview s{text-decoration:line-through;color:var(--text-soft)}
+.preview strong{font-weight:700}
+.preview em{font-style:italic}
+.preview .hl{padding:1px 0;border-radius:3px}
+.hl-yellow{background:var(--hl-yellow)}
+.hl-green{background:var(--hl-green)}
+.hl-blue{background:var(--hl-blue)}
+.hl-pink{background:var(--hl-pink)}
+.preview img,.editor img{max-width:100%;border-radius:8px;margin:6px 0;display:block}
+
+.card .actions{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.act{font-size:12.5px;padding:5px 9px;border-radius:8px;color:var(--text-soft);transition:.15s}
+.act:hover{background:var(--accent-soft);color:var(--accent)}
+.act.danger:hover{color:#e53e3e;background:#fff0f0}
+
+/* 编辑器 */
+.editor-wrap{margin-top:8px}
+.editor{
+  min-height:120px;outline:none;border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;line-height:1.7;font-size:15.5px;background:rgba(255,255,255,.7);
+  transition:border-color .15s;
+}
+html[data-theme="dark"] .editor{background:rgba(40,38,34,.7)}
+.editor:focus{border-color:var(--accent)}
+.editor:empty::before{content:attr(data-placeholder);color:var(--text-soft)}
+.editor-toolbar{
+  display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:8px;
+  background:var(--accent-soft);border-radius:10px;padding:6px;
+}
+.ebtn{min-width:32px;height:30px;padding:0 8px;border-radius:8px;font-size:13.5px;color:var(--text-soft);display:grid;place-items:center;transition:.12s}
+.ebtn:hover{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+html[data-theme="dark"] .ebtn:hover{background:#2c2620}
+.ebtn.active{background:var(--accent);color:#fff}
+.ebtn.color{position:relative;width:30px;height:30px;border-radius:8px;border:1.5px solid var(--line)}
+.ebtn.color::after{content:"";position:absolute;inset:5px;border-radius:4px;background:currentColor}
+.ebtn .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+.editor-foot{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+
+.empty{text-align:center;padding:56px 20px;color:var(--text-soft)}
+.empty .big{font-size:44px;margin-bottom:10px;opacity:.6}
+
+.modal-mask{position:fixed;inset:0;background:rgba(40,30,20,.4);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-mask.show{display:flex}
+.modal{background:var(--paper);border-radius:18px;max-width:560px;width:100%;max-height:82vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.28);position:relative}
+.modal h3{margin:0 0 12px;font-size:16px}
+.modal .close{position:absolute;top:14px;right:14px;font-size:20px;color:var(--text-soft)}
+
+/* 新建本子：花纹选择 */
+.pat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.pat-opt{
+  aspect-ratio:105/148;border-radius:6px 8px 8px 6px;cursor:pointer;
+  border:2px solid transparent;position:relative;overflow:hidden;
+  box-shadow:0 2px 6px rgba(60,50,30,.15);transition:.15s;
+}
+.pat-opt:hover{transform:translateY(-3px)}
+.pat-opt.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.pat-opt::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.2),transparent)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:13px;color:var(--text-soft)}
+.field input{
+  background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:10px;
+  padding:9px 12px;outline:none;font-size:14px;
+}
+html[data-theme="dark"] .field input{background:rgba(40,38,34,.7)}
+.field input:focus{border-color:var(--accent)}
+
+.fab{
+  position:fixed;right:20px;bottom:20px;width:54px;height:54px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:26px;display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(138,109,75,.35);z-index:60;transition:.15s;
+}
+.fab:hover{transform:scale(1.05)}
+.toast{
+  position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);
+  background:#2b2a27;color:#fff;padding:9px 18px;border-radius:999px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:200;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:600px){
+  main{padding:16px 12px 110px}
+  .shelf{grid-template-columns:repeat(2,1fr);gap:26px 20px}
+  .spread::before{left:20px}
+  .page-head,.page-body,.page-foot{padding-left:34px;padding-right:16px}
+  .stats{display:none}
+  .pat-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo"><span class="dot"></span>灵感手帐</div>
+  <div class="crumb" id="crumb"></div>
+  <button class="iconbtn" id="btnRandom" title="随机漫游" style="margin-left:auto">🎲</button>
+  <button class="iconbtn" id="btnExport" title="导出">⬇</button>
+  <button class="iconbtn" id="btnTheme" title="深色/浅色">🌙</button>
+</header>
+
+<main id="view"></main>
+<button class="fab" id="fab" title="新建">＋</button>
+
+<!-- 新建本子浮层 -->
+<div class="modal-mask" id="bookMask">
+  <div class="modal">
+    <button class="close" id="bookClose">×</button>
+    <h3>新建一本灵感手帐</h3>
+    <div class="field">
+      <label>本子名称（版块）</label>
+      <input id="bookName" placeholder="例如：长篇A · 人物设定">
+    </div>
+    <div class="field">
+      <label>封面花纹</label>
+      <div class="pat-grid" id="patGrid"></div>
+    </div>
+    <button class="btn-primary" id="bookCreate">创建</button>
+  </div>
+</div>
+
+<!-- 随机漫游 -->
+<div class="modal-mask" id="randomMask">
+  <div class="modal">
+    <button class="close" id="randomClose">×</button>
+    <h3>🎲 随机漫游</h3>
+    <div id="randomBody"></div>
+  </div>
+</div>
+
+<!-- 导出 -->
+<div class="modal-mask" id="exportMask">
+  <div class="modal">
+    <button class="close" id="exportClose">×</button>
+    <h3>⬇ 导出数据</h3>
+    <p style="font-size:13.5px;color:var(--text-soft)">数据随时可完整导出，不设格式壁垒。</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn-primary" id="exportMd">导出 Markdown</button>
+      <button class="btn-primary" id="exportTxt" style="background:#6b6b70">导出 TXT</button>
+      <button class="btn-primary" id="exportJson" style="background:#4a8a5a">导出 JSON（含图片）</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   存储：books（版块/本子）+ 每个 book 下 items
+   ============================================================ */
+const KEY = 'inspiration_a6_v1';
+const Store = {
+  load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(raw){
+        const d = JSON.parse(raw);
+        d.books = d.books || [];
+        d.settings = d.settings || {theme:'light'};
+        return d;
+      }
+    }catch(e){ console.warn(e); }
+    // 尝试迁移旧版数据
+    let migrated = [];
+    try{
+      const old = JSON.parse(localStorage.getItem('inspiration_v1') || 'null');
+      if(old && old.items) migrated = old.items;
+    }catch(e){}
+    const books = [{
+      id: uid(), name: '默认手帐', pattern: 'pat-kraft',
+      items: migrated, createdAt: nowISO()
+    }];
+    return { books, settings:{theme:'light'} };
+  },
+  save(data){
+    try{ localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+    catch(e){
+      if(String(e).includes('Quota')) toast('存储空间不足，请减少图片或导出后清理');
+      else toast('保存失败：'+e.message);
+      return false;
+    }
+  }
+};
+
+let data = Store.load();
+if(!data.books.length){
+  data.books.push({id:uid(), name:'默认手帐', pattern:'pat-kraft', items:[], createdAt:nowISO()});
+}
+
+let currentBookId = null;   // null = 书架
+let editingId = null;
+let filters = { status:'all', q:'' };
+let timelineMode = false;
+
+/* ============================================================
+   工具
+   ============================================================ */
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function nowISO(){ return new Date().toISOString(); }
+function fmtTime(iso){
+  const d = new Date(iso), n = new Date(), p = x=>String(x).padStart(2,'0');
+  if(d.toDateString()===n.toDateString()) return `今天 ${p(d.getHours())}:${p(d.getMinutes())}`;
+  if(d.getFullYear()===n.getFullYear()) return `${d.getMonth()+1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`;
+  return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tid); t._tid = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function stripHtml(html){ const d=document.createElement('div'); d.innerHTML=html||''; return d.textContent||''; }
+function currentBook(){ return data.books.find(b=>b.id===currentBookId) || null; }
+function persist(){ Store.save(data); }
+
+/* ============================================================
+   花纹定义
+   ============================================================ */
+const PATTERNS = [
+  {cls:'pat-kraft',  name:'牛皮纸'},
+  {cls:'pat-navy',   name:'藏蓝烫金'},
+  {cls:'pat-green',  name:'墨绿'},
+  {cls:'pat-gingham',name:'红格纹'},
+  {cls:'pat-floral', name:'碎花'},
+  {cls:'pat-stripe', name:'蓝条纹'},
+  {cls:'pat-dot',    name:'波点'},
+  {cls:'pat-sakura', name:'樱花'}
+];
+
+/* ============================================================
+   渲染入口
+   ============================================================ */
+function render(){
+  const view = document.getElementById('view');
+  const crumb = document.getElementById('crumb');
+  if(currentBookId){
+    const b = currentBook();
+    if(!b){ currentBookId=null; return render(); }
+    crumb.innerHTML = `<span style="cursor:pointer" id="crumbHome">📚 书架</span> <span>/</span> <b>${esc(b.name)}</b>`;
+    document.getElementById('crumbHome').onclick = ()=>{ currentBookId=null; editingId=null; render(); };
+    view.innerHTML = renderBookView(b);
+    bindBookEvents();
+  } else {
+    crumb.innerHTML = `<span>共 ${data.books.length} 本 · ${data.books.reduce((s,b)=>s+(b.items?.length||0),0)} 条灵感</span>`;
+    view.innerHTML = renderShelf();
+    bindShelfEvents();
+  }
+}
+
+/* ============================================================
+   书架视图
+   ============================================================ */
+function renderShelf(){
+  if(!data.books.length){
+    return `<div class="empty"><div class="big">📚</div>还没有手帐，点右下角 ＋ 新建一本。</div>`;
+  }
+  const books = data.books.map(b=>{
+    const coverCls = b.pattern || 'pat-kraft';
+    return `<div class="book" data-book="${b.id}" title="${esc(b.name)}">
+      <div class="cover ${coverCls}">
+        <div class="title">${esc(b.name)}</div>
+        <div class="count">${b.items.length} 条灵感</div>
+      </div>
+      <div class="band"></div>
+      <button class="del" data-del="${b.id}" title="删除本子">×</button>
+    </div>`;
+  }).join('');
+  return `
+    <div class="shelf-head">
+      <div>
+        <div class="shelf-title">我的灵感手帐</div>
+        <div class="shelf-sub">每一本是一个版块 · A6 手帐本</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn-primary" id="newBookBtn">＋ 新建手帐</button>
+    </div>
+    <div class="shelf">${books}</div>`;
+}
+
+function bindShelfEvents(){
+  document.querySelectorAll('.book').forEach(el=>{
+    el.onclick = e=>{
+      if(e.target.dataset.del) return;
+      currentBookId = el.dataset.book;
+      editingId = null;
+      render();
+    };
+  });
+  document.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick = e=>{
+      e.stopPropagation();
+      const b = data.books.find(x=>x.id===btn.dataset.del);
+      if(!b) return;
+      if(confirm(`删除「${b.name}」及其中 ${b.items.length} 条灵感？`)){
+        data.books = data.books.filter(x=>x.id!==b.id);
+        persist(); render();
+      }
+    };
+  });
+  const nb = document.getElementById('newBookBtn');
+  if(nb) nb.onclick = openBookModal;
+}
+
+/* ============================================================
+   本子内页视图
+   ============================================================ */
+function renderBookView(book){
+  let items = book.items.slice();
+  if(filters.status!=='all') items = items.filter(i=>i.status===filters.status);
+  if(filters.q.trim()){
+    const q = filters.q.trim().toLowerCase();
+    items = items.filter(i=> (stripHtml(i.content)+' '+(i.tags||[]).join(' ')).toLowerCase().includes(q));
+  }
+  items.sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+  if(timelineMode) items.sort((a,b)=> new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));
+
+  const listHtml = items.length ? items.map(renderCard).join('')
+    : `<div class="empty"><div class="big">✍️</div>这一页还空着，写下第一条灵感吧。</div>`;
+
+  const allTags = ['人物','情节','场景','伏笔','对话','设定'];
+
+  return `
+  <div class="spread-wrap">
+    <div class="spread">
+      <div class="page-head">
+        <h2>${esc(book.name)}</h2>
+        <span class="sub">${book.items.length} 条</span>
+        <span class="spacer"></span>
+        <button class="mini" id="renameBook">重命名</button>
+        <button class="mini" id="changePattern">换封面</button>
+      </div>
+      <div class="page-body">
+
+        <div class="capture">
+          <textarea id="quickInput" placeholder="想到什么，直接写下来…（⌘/Ctrl+Enter 保存）"></textarea>
+          <div class="row">
+            <button class="chip" id="btnVoice">🎤 语音</button>
+            <span class="spacer"></span>
+            <button class="btn-primary" id="btnSaveQuick">记下来</button>
+          </div>
+          <div class="row" id="quickTags" style="margin-top:8px">
+            ${allTags.map(t=>`<button class="chip" data-tag="${t}">#${t}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="search"><span>🔍</span>
+            <input id="searchInput" placeholder="搜索正文、标签…" value="${esc(filters.q)}">
+          </div>
+          <select id="filterStatus">
+            <option value="all" ${filters.status==='all'?'selected':''}>全部状态</option>
+            <option value="un" ${filters.status==='un'?'selected':''}>未整理</option>
+            <option value="cat" ${filters.status==='cat'?'selected':''}>已归类</option>
+            <option value="used" ${filters.status==='used'?'selected':''}>已用</option>
+            <option value="trash" ${filters.status==='trash'?'selected':''}>废弃</option>
+          </select>
+          <button class="mini ${timelineMode?'active':''}" id="btnTimeline">🕒 时间线</button>
+          <span class="stats">未整理 ${book.items.filter(i=>i.status==='un').length} 条</span>
+        </div>
+
+        <div id="list">${listHtml}</div>
+      </div>
+      <div class="page-foot">
+        <span>A6 · 105 × 148 mm</span>
+        <span>— ${esc(book.name)} —</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCard(item){
+  const isEditing = editingId === item.id;
+  const statusMap = {un:'未整理',cat:'已归类',used:'已用',trash:'废弃'};
+  const tagsHtml = (item.tags||[]).map(t=>`<span class="badge tag">#${esc(t)}</span>`).join('');
+  const meta = `<div class="meta">
+    <span>${fmtTime(item.createdAt)}</span>
+    <span class="badge status-${item.status}">${statusMap[item.status]||'未整理'}</span>
+    ${tagsHtml}
+  </div>`;
+
+  if(isEditing){
+    return `<div class="card" data-id="${item.id}">
+      ${meta}
+      <div class="editor-wrap">
+        ${editorToolbarHtml()}
+        <div class="editor" contenteditable="true" data-placeholder="继续写…">${item.content||''}</div>
+        <div class="editor-foot">
+          <button class="btn-primary" data-act="save-edit">完成</button>
+          <button class="act" data-act="cancel-edit">取消</button>
+          <button class="act" data-act="insert-img">🖼 插图</button>
+          <select class="mini" data-act="edit-status" style="margin-left:auto">
+            <option value="un" ${item.status==='un'?'selected':''}>未整理</option>
+            <option value="cat" ${item.status==='cat'?'selected':''}>已归类</option>
+            <option value="used" ${item.status==='used'?'selected':''}>已用</option>
+            <option value="trash" ${item.status==='trash'?'selected':''}>废弃</option>
+          </select>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const previewHtml = item.content
+    ? `<div class="preview clamp">${item.content}</div>`
+    : `<div class="preview" style="color:var(--text-soft)">（无正文）</div>`;
+
+  return `<div class="card" data-id="${item.id}">
+    ${meta}
+    ${previewHtml}
+    <div class="actions">
+      <button class="act" data-act="edit">✏️ 编辑</button>
+      <button class="act" data-act="tag">🏷 标签</button>
+      <button class="act" data-act="link">🔗 关联</button>
+      <button class="act" data-act="status">↻ 状态</button>
+      <button class="act" data-act="move">📚 移到</button>
+      <button class="act danger" data-act="del" style="margin-left:auto">删除</button>
+    </div>
+    ${item.links && item.links.length ? `<div style="font-size:12.5px;color:var(--text-soft);margin-top:6px">🔗 关联：${item.links.map(id=>{
+      const t = currentBook()?.items.find(x=>x.id===id);
+      return t?`「${esc(stripHtml(t.content).slice(0,12)||'无正文')}」`:'';
+    }).filter(Boolean).join('、')}</div>`:''}
+  </div>`;
+}
+
+function editorToolbarHtml(){
+  return `<div class="editor-toolbar">
+    <button class="ebtn" data-cmd="bold" title="加粗"><b>B</b></button>
+    <button class="ebtn" data-cmd="italic" title="斜体"><i>I</i></button>
+    <button class="ebtn" data-cmd="underline" title="下划线"><u>U</u></button>
+    <button class="ebtn" data-cmd="strikeThrough" title="删除线"><s>S</s></button>
+    <span class="sep"></span>
+    <button class="ebtn color" data-hl="yellow" style="color:var(--hl-yellow)" title="黄色高亮"></button>
+    <button class="ebtn color" data-hl="green" style="color:var(--hl-green)" title="绿色高亮"></button>
+    <button class="ebtn color" data-hl="blue" style="color:var(--hl-blue)" title="蓝色高亮"></button>
+    <button class="ebtn color" data-hl="pink" style="color:var(--hl-pink)" title="粉色高亮"></button>
+    <button class="ebtn" data-hl="clear" title="清除高亮">✕</button>
+    <span class="sep"></span>
+    <button class="ebtn" data-act="insert-img" title="插入图片">🖼</button>
+  </div>`;
+}
+
+/* ============================================================
+   本子内事件绑定
+   ============================================================ */
+function bindBookEvents(){
+  const book = currentBook();
+  if(!book) return;
+
+  // 重命名 / 换封面
+  document.getElementById('renameBook').onclick = ()=>{
+    const v = prompt('本子名称：', book.name);
+    if(v!==null && v.trim()){ book.name = v.trim(); persist(); render(); }
+  };
+  document.getElementById('changePattern').onclick = ()=>{
+    openPatternPicker(book);
+  };
+
+  // 极速捕捉
+  document.getElementById('btnSaveQuick').onclick = saveQuick;
+  document.getElementById('quickInput').addEventListener('keydown', e=>{
+    if((e.metaKey||e.ctrlKey) && e.key==='Enter') saveQuick();
+  });
+  document.querySelectorAll('#quickTags .chip').forEach(b=>{
+    b.onclick = ()=> b.classList.toggle('on');
+  });
+
+  // 搜索/筛选
+  document.getElementById('searchInput').addEventListener('input', e=>{
+    filters.q = e.target.value; rerenderListOnly();
+  });
+  document.getElementById('filterStatus').onchange = e=>{
+    filters.status = e.target.value; rerenderListOnly();
+  };
+  document.getElementById('btnTimeline').onclick = function(){
+    timelineMode = !timelineMode;
+    this.classList.toggle('active', timelineMode);
+    rerenderListOnly();
+  };
+
+  // 语音
+  document.getElementById('btnVoice').onclick = startVoice;
+
+  // 卡片事件
+  bindCardEvents();
+
+  // 恢复极速输入草稿
+  const qi = document.getElementById('quickInput');
+  const draftKey = 'draft_'+book.id;
+  qi.value = localStorage.getItem(draftKey) || '';
+  qi.addEventListener('input', ()=> localStorage.setItem(draftKey, qi.value));
+}
+
+/* 只重绘列表（保留输入焦点） */
+function rerenderListOnly(){
+  const book = currentBook();
+  if(!book) return;
+  let items = book.items.slice();
+  if(filters.status!=='all') items = items.filter(i=>i.status===filters.status);
+  if(filters.q.trim()){
+    const q = filters.q.trim().toLowerCase();
+    items = items.filter(i=> (stripHtml(i.content)+' '+(i.tags||[]).join(' ')).toLowerCase().includes(q));
+  }
+  items.sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+  if(timelineMode) items.sort((a,b)=> new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));
+  document.getElementById('list').innerHTML = items.length
+    ? items.map(renderCard).join('')
+    : `<div class="empty"><div class="big">✍️</div>这一页还空着，写下第一条灵感吧。</div>`;
+  bindCardEvents();
+}
+
+/* ============================================================
+   卡片事件
+   ============================================================ */
+function bindCardEvents(){
+  const book = currentBook();
+  if(!book) return;
+  document.querySelectorAll('.card').forEach(card=>{
+    const id = card.dataset.id;
+    const item = book.items.find(i=>i.id===id);
+    if(!item) return;
+
+    card.querySelectorAll('.ebtn[data-cmd]').forEach(btn=>{
+      btn.onmousedown = e=>e.preventDefault();
+      btn.onclick = ()=>{
+        document.execCommand(btn.dataset.cmd, false, null);
+        saveEditorDraft(card, id); markToolbarState(card);
+      };
+    });
+    card.querySelectorAll('.ebtn[data-hl]').forEach(btn=>{
+      btn.onmousedown = e=>e.preventDefault();
+      btn.onclick = ()=>{
+        applyHighlight(card.querySelector('.editor'), btn.dataset.hl);
+        saveEditorDraft(card, id);
+      };
+    });
+    card.querySelectorAll('[data-act]').forEach(btn=>{
+      btn.onclick = ()=> handleAct(btn.dataset.act, id, card, item);
+    });
+
+    const editor = card.querySelector('.editor');
+    if(editor){
+      editor.addEventListener('input', ()=> saveEditorDraft(card, id));
+      editor.addEventListener('keyup', ()=> markToolbarState(card));
+      editor.addEventListener('mouseup', ()=> markToolbarState(card));
+      editor.addEventListener('paste', handlePasteImage);
+    }
+    const sel = card.querySelector('select[data-act="edit-status"]');
+    if(sel) sel.onchange = ()=>{ item.status = sel.value; persist(); };
+    card.querySelectorAll('img').forEach(img=>{
+      img.onclick = ()=> window.open(img.src,'_blank');
+    });
+  });
+}
+
+function handleAct(act, id, card, item){
+  const book = currentBook();
+  if(act==='edit'){
+    editingId = id; rerenderListOnly();
+    setTimeout(()=>{
+      const ed = document.querySelector(`.card[data-id="${id}"] .editor`);
+      if(ed){ ed.focus(); placeCaretEnd(ed); }
+    }, 30);
+    return;
+  }
+  if(act==='cancel-edit'){ editingId=null; rerenderListOnly(); return; }
+  if(act==='save-edit'){
+    const ed = card.querySelector('.editor');
+    if(ed) item.content = ed.innerHTML;
+    item.updatedAt = nowISO(); editingId=null; persist(); rerenderListOnly(); toast('已保存');
+    return;
+  }
+  if(act==='del'){
+    if(confirm('确定删除这条灵感？')){
+      book.items = book.items.filter(i=>i.id!==id);
+      persist(); rerenderListOnly();
+    }
+    return;
+  }
+  if(act==='tag'){
+    const v = prompt('输入标签，用逗号分隔：', (item.tags||[]).join(','));
+    if(v!==null){
+      item.tags = v.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+      item.updatedAt = nowISO(); persist(); rerenderListOnly();
+    }
+    return;
+  }
+  if(act==='link'){
+    const others = book.items.filter(i=>i.id!==id);
+    if(!others.length){ toast('本子内没有其他灵感可关联'); return; }
+    const listStr = others.map((o,idx)=>`${idx+1}. ${stripHtml(o.content).slice(0,20)||'无正文'}`).join('\n');
+    const v = prompt('输入要关联的序号（可多选，逗号分隔）：\n'+listStr, '');
+    if(v){
+      const nums = v.split(/[,，\s]/).map(n=>parseInt(n,10)).filter(n=>n>0&&n<=others.length);
+      item.links = [...new Set([...(item.links||[]), ...nums.map(n=>others[n-1].id)])];
+      item.updatedAt = nowISO(); persist(); rerenderListOnly();
+    }
+    return;
+  }
+  if(act==='status'){
+    const order=['un','cat','used','trash'];
+    const names={un:'未整理',cat:'已归类',used:'已用',trash:'废弃'};
+    item.status = order[(order.indexOf(item.status)+1)%order.length];
+    item.updatedAt = nowISO(); persist(); rerenderListOnly(); toast('状态：'+names[item.status]);
+    return;
+  }
+  if(act==='move'){
+    const targets = data.books.filter(b=>b.id!==book.id);
+    if(!targets.length){ toast('没有其他本子可移动'); return; }
+    const listStr = targets.map((b,idx)=>`${idx+1}. ${b.name}`).join('\n');
+    const v = prompt('移动到哪本？（输入序号）\n'+listStr, '1');
+    if(v){
+      const n = parseInt(v,10);
+      if(n>0 && n<=targets.length){
+        const target = targets[n-1];
+        book.items = book.items.filter(i=>i.id!==id);
+        target.items.unshift(item);
+        persist(); rerenderListOnly(); toast(`已移到「${target.name}」`);
+      }
+    }
+    return;
+  }
+  if(act==='insert-img'){
+    const input = document.createElement('input');
+    input.type='file'; input.accept='image/*'; input.multiple=true;
+    input.onchange = ()=>{
+      [...input.files].forEach(file=> compressImage(file, dataUrl=>{
+        if(editingId===id){
+          const ed = card.querySelector('.editor');
+          if(ed){ insertImageAtCaret(ed, dataUrl); saveEditorDraft(card, id); }
+        } else {
+          item.content = (item.content||'')+`<img src="${dataUrl}">`;
+          item.updatedAt = nowISO(); persist(); rerenderListOnly();
+        }
+      }));
+    };
+    input.click();
+    return;
+  }
+}
+
+function saveEditorDraft(card, id){
+  const book = currentBook();
+  const item = book?.items.find(i=>i.id===id);
+  const ed = card.querySelector('.editor');
+  if(item && ed){ item.content = ed.innerHTML; item.updatedAt = nowISO(); }
+  clearTimeout(saveEditorDraft._tid);
+  saveEditorDraft._tid = setTimeout(persist, 300);
+}
+
+/* ============================================================
+   极速新建
+   ============================================================ */
+function saveQuick(){
+  const book = currentBook();
+  if(!book) return;
+  const ta = document.getElementById('quickInput');
+  const text = ta.value.trim();
+  if(!text){ toast('先写点什么吧'); return; }
+  const tags = [...document.querySelectorAll('#quickTags .chip.on')].map(b=>b.dataset.tag);
+  book.items.unshift({
+    id:uid(),
+    content: esc(text).replace(/\n/g,'<br>'),
+    tags, status:'un', links:[],
+    createdAt: nowISO(), updatedAt: nowISO()
+  });
+  persist();
+  ta.value = '';
+  localStorage.removeItem('draft_'+book.id);
+  document.querySelectorAll('#quickTags .chip.on').forEach(b=>b.classList.remove('on'));
+  rerenderListOnly(); toast('已记下');
+}
+
+/* ============================================================
+   语音
+   ============================================================ */
+let recognition = null, recording = false;
+function startVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('当前浏览器不支持语音识别，请用 Chrome/Edge'); return; }
+  const btn = document.getElementById('btnVoice');
+  if(recording){ recognition && recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang='zh-CN'; recognition.continuous=true; recognition.interimResults=true;
+  const ta = document.getElementById('quickInput');
+  const base = ta.value;
+  recognition.onresult = e=>{
+    let txt='';
+    for(let i=e.resultIndex;i<e.results.length;i++) txt += e.results[i][0].transcript;
+    ta.value = base + txt;
+    const book = currentBook();
+    if(book) localStorage.setItem('draft_'+book.id, ta.value);
+  };
+  recognition.onerror = ()=> toast('语音识别出错');
+  recognition.onend = ()=>{ recording=false; btn.classList.remove('on'); btn.textContent='🎤 语音'; };
+  recognition.start();
+  recording=true; btn.classList.add('on'); btn.textContent='⏹ 停止';
+}
+
+/* ============================================================
+   富文本：高亮/图片/光标
+   ============================================================ */
+function applyHighlight(editor, color){
+  if(!editor) return;
+  const sel = window.getSelection();
+  if(!sel || sel.isCollapsed){ toast('请先选中文字'); return; }
+  const range = sel.getRangeAt(0);
+  if(!editor.contains(range.commonAncestorContainer)) return;
+  if(color==='clear'){
+    const span = document.createElement('span');
+    span.appendChild(range.extractContents());
+    span.querySelectorAll('.hl-yellow,.hl-green,.hl-blue,.hl-pink').forEach(el=>{
+      el.classList.remove('hl-yellow','hl-green','hl-blue','hl-pink');
+    });
+    range.insertNode(span);
+    return;
+  }
+  const span = document.createElement('span');
+  span.className = 'hl-'+color;
+  try{ span.appendChild(range.extractContents()); range.insertNode(span); }
+  catch(e){ console.warn(e); }
+  sel.removeAllRanges();
+}
+function insertImageAtCaret(editor, dataUrl){
+  editor.focus();
+  const sel = window.getSelection();
+  const img = document.createElement('img'); img.src = dataUrl;
+  if(sel && sel.rangeCount){
+    const range = sel.getRangeAt(0);
+    range.deleteContents(); range.insertNode(img);
+    range.setStartAfter(img); range.collapse(true);
+    sel.removeAllRanges(); sel.addRange(range);
+  } else editor.appendChild(img);
+}
+function handlePasteImage(e){
+  const items = e.clipboardData && e.clipboardData.items;
+  if(!items) return;
+  for(const it of items){
+    if(it.type.startsWith('image/')){
+      e.preventDefault();
+      compressImage(it.getAsFile(), dataUrl=>{
+        const editor = e.target.closest('.editor') || e.target;
+        insertImageAtCaret(editor, dataUrl);
+        const card = editor.closest('.card');
+        if(card) saveEditorDraft(card, card.dataset.id);
+      });
+      break;
+    }
+  }
+}
+function compressImage(file, cb){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const MAX=1280; let w=img.width,h=img.height;
+      if(w>MAX||h>MAX){ const r=Math.min(MAX/w,MAX/h); w=Math.round(w*r); h=Math.round(h*r); }
+      const c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      cb(c.toDataURL('image/jpeg',0.78));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function markToolbarState(card){
+  const editor = card.querySelector('.editor'); if(!editor) return;
+  card.querySelectorAll('.ebtn[data-cmd]').forEach(btn=>{
+    try{ btn.classList.toggle('active', document.queryCommandState(btn.dataset.cmd)); }catch(e){}
+  });
+}
+function placeCaretEnd(el){
+  const range = document.createRange();
+  range.selectNodeContents(el); range.collapse(false);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+}
+
+/* ============================================================
+   新建本子浮层
+   ============================================================ */
+let selectedPattern = 'pat-kraft';
+function openBookModal(){
+  selectedPattern = PATTERNS[Math.floor(Math.random()*PATTERNS.length)].cls;
+  const grid = document.getElementById('patGrid');
+  grid.innerHTML = PATTERNS.map(p=>`
+    <div class="pat-opt ${p.cls} ${p.cls===selectedPattern?'sel':''}" data-pat="${p.cls}" title="${p.name}"></div>
+  `).join('');
+  grid.querySelectorAll('.pat-opt').forEach(el=>{
+    el.onclick = ()=>{
+      selectedPattern = el.dataset.pat;
+      grid.querySelectorAll('.pat-opt').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+    };
+  });
+  document.getElementById('bookName').value = '';
+  document.getElementById('bookMask').classList.add('show');
+  setTimeout(()=>document.getElementById('bookName').focus(), 50);
+}
+document.getElementById('bookClose').onclick = ()=> document.getElementById('bookMask').classList.remove('show');
+document.getElementById('bookMask').onclick = e=>{ if(e.target.id==='bookMask') e.target.classList.remove('show'); };
+document.getElementById('bookCreate').onclick = ()=>{
+  const name = document.getElementById('bookName').value.trim();
+  if(!name){ toast('给本子起个名字'); return; }
+  const book = { id:uid(), name, pattern:selectedPattern, items:[], createdAt:nowISO() };
+  data.books.unshift(book);
+  persist();
+  document.getElementById('bookMask').classList.remove('show');
+  currentBookId = book.id; render();
+  toast('已创建手帐');
+};
+
+/* 换封面 */
+function openPatternPicker(book){
+  const grid = document.getElementById('patGrid');
+  selectedPattern = book.pattern;
+  grid.innerHTML = PATTERNS.map(p=>`
+    <div class="pat-opt ${p.cls} ${p.cls===selectedPattern?'sel':''}" data-pat="${p.cls}" title="${p.name}"></div>
+  `).join('');
+  grid.querySelectorAll('.pat-opt').forEach(el=>{
+    el.onclick = ()=>{
+      selectedPattern = el.dataset.pat;
+      grid.querySelectorAll('.pat-opt').forEach(x=>x.classList.remove('sel'));
+      el.classList.add('sel');
+      book.pattern = selectedPattern; persist();
+      // 立即关闭，回到书架看到效果
+      document.getElementById('bookMask').classList.remove('show');
+      toast('封面已更换');
+      if(!currentBookId) render(); else render();
+    };
+  });
+  document.getElementById('bookName').value = book.name;
+  document.getElementById('bookMask').classList.add('show');
+  // 隐藏创建按钮，避免误解
+  document.getElementById('bookCreate').style.display='none';
+  const restore = ()=>{
+    document.getElementById('bookCreate').style.display='';
+    document.getElementById('bookCreate').onclick = defaultCreateBook;
+    document.getElementById('bookClose').removeEventListener('click', restore);
+  };
+  document.getElementById('bookClose').addEventListener('click', restore);
+}
+function defaultCreateBook(){
+  const name = document.getElementById('bookName').value.trim();
+  if(!name){ toast('给本子起个名字'); return; }
+  const book = { id:uid(), name, pattern:selectedPattern, items:[], createdAt:nowISO() };
+  data.books.unshift(book); persist();
+  document.getElementById('bookMask').classList.remove('show');
+  currentBookId = book.id; render(); toast('已创建手帐');
+}
+document.getElementById('bookCreate').onclick = defaultCreateBook;
+
+/* ============================================================
+   随机漫游
+   ============================================================ */
+document.getElementById('btnRandom').onclick = ()=>{
+  const all = data.books.flatMap(b=>b.items.map(i=>({...i, _book:b.name})));
+  if(!all.length){ toast('还没有灵感可漫游'); return; }
+  const item = all[Math.floor(Math.random()*all.length)];
+  document.getElementById('randomBody').innerHTML = `
+    <div style="font-size:12.5px;color:var(--text-soft);margin-bottom:8px">${fmtTime(item.createdAt)} · 来自「${esc(item._book)}」</div>
+    <div style="line-height:1.7">${item.content||'（无正文）'}</div>
+    ${(item.tags||[]).length?`<div style="margin-top:10px">${(item.tags||[]).map(t=>`<span class="badge tag">#${esc(t)}</span>`).join(' ')}</div>`:''}
+  `;
+  document.getElementById('randomMask').classList.add('show');
+};
+document.getElementById('randomClose').onclick = ()=> document.getElementById('randomMask').classList.remove('show');
+document.getElementById('randomMask').onclick = e=>{ if(e.target.id==='randomMask') e.target.classList.remove('show'); };
+
+/* ============================================================
+   导出
+   ============================================================ */
+document.getElementById('btnExport').onclick = ()=> document.getElementById('exportMask').classList.add('show');
+document.getElementById('exportClose').onclick = ()=> document.getElementById('exportMask').classList.remove('show');
+document.getElementById('exportMask').onclick = e=>{ if(e.target.id==='exportMask') e.target.classList.remove('show'); };
+function download(filename, content, type='text/plain'){
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function htmlToMd(html){
+  return (html||'')
+    .replace(/<br\s*\/?>/g,'\n')
+    .replace(/<(b|strong)>(.*?)<\/\1>/g,'**$2**')
+    .replace(/<(i|em)>(.*?)<\/\1>/g,'*$2*')
+    .replace(/<u>(.*?)<\/u>/g,'<u>$1</u>')
+    .replace(/<(s|del|strike)>(.*?)<\/\1>/g,'~~$2~~')
+    .replace(/<span class="hl-(\w+)">(.*?)<\/span>/g,'==$2==')
+    .replace(/<img[^>]+src="([^"]+)"[^>]*>/g,'![图片]($1)')
+    .replace(/<div>/g,'\n').replace(/<\/div>/g,'');
+}
+function toMarkdown(){
+  return data.books.map(b=>{
+    let md = `# ${b.name}\n\n`;
+    md += b.items.map(it=>{
+      let m = `## ${fmtTime(it.createdAt)}\n`;
+      if(it.tags&&it.tags.length) m += `标签：${it.tags.map(t=>'#'+t).join(' ')}  \n`;
+      m += `状态：${{un:'未整理',cat:'已归类',used:'已用',trash:'废弃'}[it.status]||'未整理'}\n\n`;
+      m += htmlToMd(it.content) + '\n';
+      return m;
+    }).join('\n---\n\n');
+    return md;
+  }).join('\n\n======\n\n');
+}
+function toTxt(){
+  return data.books.map(b=>{
+    return `【${b.name}】\n` + b.items.map(it=>{
+      const tags=(it.tags||[]).join(' ');
+      return `[${fmtTime(it.createdAt)}] ${tags}\n${stripHtml(it.content)}\n`;
+    }).join('\n');
+  }).join('\n\n');
+}
+document.getElementById('exportMd').onclick = ()=>{ download('灵感手帐.md', toMarkdown(),'text/markdown'); toast('已导出 Markdown'); };
+document.getElementById('exportTxt').onclick = ()=>{ download('灵感手帐.txt', toTxt(),'text/plain'); toast('已导出 TXT'); };
+document.getElementById('exportJson').onclick = ()=>{ download('灵感手帐备份.json', JSON.stringify(data,null,2),'application/json'); toast('已导出 JSON'); };
+
+/* ============================================================
+   主题
+   ============================================================ */
+function applyTheme(){
+  const t = data.settings.theme || 'light';
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('btnTheme').textContent = t==='dark' ? '☀️' : '🌙';
+}
+document.getElementById('btnTheme').onclick = ()=>{
+  data.settings.theme = (data.settings.theme==='dark')?'light':'dark';
+  persist(); applyTheme();
+};
+
+/* ============================================================
+   全局 FAB：在书架=新建本子；在本子内=聚焦极速输入
+   ============================================================ */
+document.getElementById('fab').onclick = ()=>{
+  if(currentBookId){
+    const qi = document.getElementById('quickInput');
+    if(qi){ qi.focus(); window.scrollTo({top:0,behavior:'smooth'}); }
+  } else {
+    openBookModal();
+  }
+};
+
+/* ============================================================
+   启动
+   ============================================================ */
+function boot(){
+  applyTheme();
+  render();
+}
+boot();
+window.addEventListener('beforeunload', persist);
+</script>
+</body>
+</html>
